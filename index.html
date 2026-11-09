@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка начинается дома</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Полевой бланк: узкая колонка как карточка в планшете, моно-метки как в армейских формулярах */
+:root{
+  --bg:#E9ECE4; --sheet:#F6F7F2; --ink:#1A1E18; --mute:#5E665A; --line:#C9CFC0;
+  --olive:#4C5F2C; --olive-soft:#DCE3CC; --signal:#B4561B; --done:#2F6B3A; --done-soft:#D7E7D5;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121511; --sheet:#1A1E18; --ink:#E8EBE2; --mute:#9AA393; --line:#2F362C;
+  --olive:#A9BE7E; --olive-soft:#2A3320; --signal:#E58A4E; --done:#7FC08A; --done-soft:#1F3322; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121511; --sheet:#1A1E18; --ink:#E8EBE2; --mute:#9AA393; --line:#2F362C;
+  --olive:#A9BE7E; --olive-soft:#2A3320; --signal:#E58A4E; --done:#7FC08A; --done-soft:#1F3322; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.mono{font:600 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+header{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+header .mono{color:var(--olive)}
+h1{font:700 clamp(34px,9vw,52px)/.98 var(--display);letter-spacing:-.01em;margin:0;text-wrap:balance;text-transform:uppercase}
+header p{margin:0;color:var(--mute);max-width:52ch}
+.overall{display:flex;align-items:center;gap:14px;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.overall .bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.overall .bar i{display:block;height:100%;background:var(--olive);width:0;transition:width .3s}
+.overall b{font:600 15px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin-inline:-2px}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:104px;
+  background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:var(--ink);cursor:pointer;font:inherit;text-align:left}
+nav button .mono{font-size:10.5px;color:var(--mute)}
+nav button span.t{font:700 17px/1.1 var(--display);text-transform:uppercase}
+nav button .st{font:500 11px var(--mono);color:var(--mute)}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+nav button[aria-selected="true"] .mono,nav button[aria-selected="true"] .st{color:var(--sheet);opacity:.75}
+nav button.locked{opacity:.6}
+nav button.complete .st{color:var(--done)}
+nav button:focus-visible,.item label:focus-within,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:20px 18px 22px;display:flex;flex-direction:column;gap:18px}
+.sheet-h{display:flex;flex-direction:column;gap:6px}
+.sheet-h .mono{color:var(--signal)}
+h2{font:700 32px/1 var(--display);text-transform:uppercase;margin:0}
+.sheet-h p{margin:0;color:var(--mute)}
+.lvl{display:flex;flex-direction:column;gap:6px}
+.lvl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.lvl-h h3{margin:0;font:700 18px var(--display);text-transform:uppercase;letter-spacing:.02em}
+.lvl-h small{font:500 12px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.lvl-d{font-size:14px;color:var(--mute);margin:2px 0 4px}
+.item{border-bottom:1px solid var(--line)}
+.item label{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:12px 0;cursor:pointer;align-items:start}
+.item input[type=checkbox]{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center;background:var(--sheet);cursor:pointer}
+.item input[type=checkbox]:checked{background:var(--done);border-color:var(--done)}
+.item input[type=checkbox]:checked::after{content:"";width:7px;height:13px;border:solid var(--sheet);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item .txt{min-width:0;display:flex;flex-direction:column;gap:3px}
+.item .txt b{font-weight:600;line-height:1.35}
+.item .txt span{font-size:14px;color:var(--mute);line-height:1.45}
+.item.on .txt b{text-decoration:line-through;text-decoration-color:var(--done);text-decoration-thickness:2px;color:var(--mute)}
+.fields{display:flex;flex-direction:column;gap:12px;background:var(--olive-soft);border-radius:6px;padding:14px}
+.fields label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.fields textarea{width:100%;min-height:64px;resize:vertical;border:1px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);font:400 15px/1.45 var(--body);padding:10px}
+.result{display:flex;flex-direction:column;gap:10px;border:2px solid var(--ink);border-radius:6px;padding:14px}
+.result .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:3px;background:var(--line);color:var(--ink)}
+.badge.ok{background:var(--done-soft);color:var(--done)}
+.result p{margin:0;font-size:14px;color:var(--mute)}
+.btn{appearance:none;border:0;border-radius:6px;background:var(--ink);color:var(--sheet);font:600 15px var(--body);padding:12px 16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.copied{font:500 13px var(--mono);color:var(--done)}
+#report-fallback{width:100%;min-height:110px;font:400 13px var(--mono);border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:8px}
+.locked-box{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:8px 0}
+.locked-box .date{font:700 28px var(--display);text-transform:uppercase}
+.locked-box ul{margin:0;padding-left:18px;color:var(--mute)}
+footer{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="mono">Цитадель · практический цикл · ноябрь 2026</div>
+    <h1>Подготовка начинается дома</h1>
+    <p>Пять проверочных листов. Отмечайте, что уже сделано, — отметки сохраняются на этом устройстве. Раз в неделю открывается новый лист.</p>
+  </header>
+
+  <div class="overall" aria-live="polite">
+    <span class="mono">Общая готовность</span>
+    <div class="bar"><i id="ov-bar"></i></div>
+    <b id="ov-num">0%</b>
+  </div>
+
+  <nav id="tabs" role="tablist" aria-label="Направления"></nav>
+
+  <main id="sheet" class="sheet"></main>
+
+  <footer>
+    <span>Отметки хранятся только в вашем браузере. Если откроете лист на другом телефоне — он будет пустым.</span>
+    <span>Это общий ориентир для семьи. Лекарства и всё, что касается здоровья, обсуждайте со своим врачом.</span>
+  </footer>
+</div>
+
+<script>
+const SECTIONS = [
+ {id:'dom', n:'01', title:'Дом', date:'2026-11-04', dateTxt:'4 ноября',
+  lead:'Вода, тепло, свет, связь и запасы. Цель — спокойно прожить дома 3 дня без электричества, воды из крана и интернета.',
+  levels:[
+   {name:'Минимум', note:'Сделать на этой неделе', items:[
+    ['Питьевая вода на 3 дня','Примерно 3 литра на человека в сутки. Семья из трёх — около 27 литров.'],
+    ['Фонарик на каждого члена семьи и запасные батарейки','Храните в одном месте, которое знают все. Свечи — только как запасной вариант.'],
+    ['Заряженный пауэрбанк','Подзаряжайте раз в месяц. Хватит, чтобы несколько раз зарядить телефон.'],
+    ['Бумажный список важных телефонов','Родные, соседи, управляющая компания, 112. Телефон может сесть — бумага нет.'],
+    ['Все взрослые знают, где перекрыть воду, газ и выключить электричество','Пройдите по квартире вместе и покажите краны и щиток.'],
+    ['Правило: при первых признаках аварии набираем ванну и все ёмкости','Во многих многоэтажках вода выше 5–6 этажа подаётся насосами. Нет света — нет воды, даже если водопровод работает. Не ждите, пока станет ясно, что «надолго».'],
+    ['Туалет без воды: ведро с крышкой, плотные мешки, наполнитель для кошачьего туалета','Без воды канализацией пользоваться нельзя — у соседей снизу может пойти обратный слив. Через сутки без воды это самая нужная вещь в доме.'],
+    ['Пустое место в морозилке заполнено бутылками с водой','При отключении это лёд, который дольше держит холод, а потом — питьевая вода. Закрытый холодильник держит холод около 4 часов, полная морозилка — до двух суток.'],
+    ['Офлайн-карты скачаны в телефон, есть бумажная карта','Скачайте не только свой регион, но и весь путь до места, куда вы поедете или пойдёте в случае чего. Навигатор без интернета работает, только если карты загружены заранее. Желательно взять и бумажную карту — она не разрядится.']
+   ]},
+   {name:'Запас', note:'В течение месяца', items:[
+    ['Вода на 7 дней и техническая вода','Отдельно — канистры или ванна для смыва и мытья.'],
+    ['Как согреться без отопления','На каждого: тёплое одеяло или спальник, термобельё, шерстяные носки, шапка, зимний комбинезон или утеплённые штаны. Дома без отопления к утру бывает +10 и ниже.'],
+    ['Как приготовить еду без электричества','Туристическая плитка с баллонами. Пользоваться только при открытом окне — и никогда не греться ею или газовой плитой.'],
+    ['Радиоприёмник на батарейках или с ручной зарядкой','Чтобы слышать новости, когда нет интернета и мобильной сети.'],
+    ['Несколько зажигалок — разных и в разных местах','Дома, в машине, в тревожном рюкзаке, в кармане куртки. Плюс спички в герметичном пакете и прочные мешки для мусора — они пригодятся для временного туалета, если отключат воду.'],
+    ['Выбрали «тёплую комнату»','Самая маленькая комната, лучше без внешних стен. Если пропало отопление — собираемся всей семьёй там, завешиваем окно и дверь одеялами. Палатка прямо в комнате держит тепло на удивление хорошо.'],
+    ['Датчик угарного газа','Если дома будет плитка, генератор или печь. Угарный газ не пахнет — без датчика его не заметить.'],
+    ['Бак машины — не ниже половины','Особенно зимой. Машина — это зарядка для телефонов, обогрев и радио. Только с открытыми воротами, никогда в закрытом гараже.'],
+    ['Несколько термосов — большой и по одному на человека','Вскипятили воду один раз, пока есть газ или свет, — и горячее питьё, чай и еда для детей есть весь день. Плитку и баллоны это экономит в разы. Большой термос с широким горлом подходит для каши и супа.']
+   ]},
+   {name:'Автономия', note:'Для тех, кто идёт дальше', items:[
+    ['Портативная электростанция или генератор — проверены в работе','Запустите хотя бы раз заранее, а не в день отключения.'],
+    ['Рации для связи с семьёй в пределах района','Простые рации работают без сотовой сети на 1–3 км в городе.'],
+    ['Познакомились с соседями','Кто врач, кто электрик, у кого генератор, кто из пожилых живёт один на верхнем этаже. В первые сутки помощь придёт не от служб, а от соседей.'],
+    ['Провели тренировку: 3 часа без света и интернета','Выключите автомат вечером и запишите, чего не хватило.'],
+    ['Знаете, где ближайшая вода, кроме крана','Родник, колонка, бювет, пункт раздачи воды. Сходите туда один раз заранее.'],
+    ['Зарядка от солнца','Небольшая складная солнечная панель — для телефонов, раций и фонарей, когда пауэрбанки сели.']
+   ]}
+  ],
+  fields:[['dom_gap','Чего мне больше всего не хватает дома?'],['dom_buy','Что куплю или сделаю на этой неделе?']]
+ },
+ {id:'semya', n:'02', title:'Семья', date:'2026-11-11', dateTxt:'11 ноября',
+  lead:'Безопасность детей и пожилых родственников, кто за что отвечает. Цель — каждый знает, что делать, даже если связи нет.',
+  levels:[
+   {name:'Минимум', note:'Сделать на этой неделе', items:[
+    ['Каждый в семье знает наизусть два номера телефона','Включая детей школьного возраста.'],
+    ['Два места встречи, если нет связи','Одно рядом с домом, второе — за пределами района.'],
+    ['Дети знают свой адрес и что делать, если потерялись','Объясните спокойно, без страха, как обычное правило.'],
+    ['Бумажный список лекарств и врачей пожилых родственников','Названия, дозировки по назначению врача, телефоны врачей.'],
+    ['Копии документов всех членов семьи','Бумажные копии в папке плюс копия на флешке и в самом телефоне — облако без интернета бесполезно.'],
+    ['В семье есть кодовое слово','Мошенники уже подделывают голоса родных. «Мама, я попал в беду, переведи деньги» — нет кодового слова, нет перевода.'],
+    ['Договорились: в кризис сначала пишем СМС, потом звоним','Когда сеть перегружена, звонки не проходят, а СМС часто доходят. Аккумуляторов на вышках хватает на несколько часов — первые часы после отключения ваше окно для связи.']
+   ]},
+   {name:'Запас', note:'В течение месяца', items:[
+    ['Роли распределены','Кто забирает детей, кто едет к пожилым, кто берёт тревожный рюкзак.'],
+    ['Тревожный рюкзак на каждого','У детей — свой, лёгкий: вода, перекус, фонарик, записка с телефонами.'],
+    ['Есть «точка связи» — родственник в другом городе','Все члены семьи сообщают ему, где находятся.'],
+    ['План для домашних животных','Переноска, корм на неделю, ветеринарный паспорт.']
+   ]},
+   {name:'Автономия', note:'Для тех, кто идёт дальше', items:[
+    ['Семейная тренировка: собраться и выйти за 15 минут','Засеките время. Повторите через месяц.'],
+    ['Маршрут к пожилым родственникам без транспорта','Пешком или на велосипеде, сколько займёт.'],
+    ['Договорённость с соседями о помощи пожилым и детям','Кто присмотрит, если вас нет рядом.']
+   ]}
+  ],
+  fields:[['semya_roles','Кто в нашей семье за что отвечает?'],['semya_meet','Наши места встречи']]
+ },
+ {id:'dengi', n:'03', title:'Деньги', date:'2026-11-18', dateTxt:'18 ноября',
+  lead:'Финансовый запас и доступ к средствам. Цель — оплатить самое нужное, даже если карты и приложения не работают.',
+  levels:[
+   {name:'Минимум', note:'Сделать на этой неделе', items:[
+    ['Наличные на 2 недели базовых расходов','Мелкими купюрами: сдачу в кризис дают неохотно.'],
+    ['Карты двух разных банков','Если один банк не работает, остаётся второй.'],
+    ['Знаете ближайшие банкоматы разных банков','Отметьте 2–3 на бумажной карте района.'],
+    ['Бумажный список счетов и телефонов банков','Без паролей и номеров карт — только названия и контакты.']
+   ]},
+   {name:'Запас', note:'В течение месяца', items:[
+    ['Посчитали обязательные расходы семьи на месяц','Жильё, еда, лекарства, транспорт, связь.'],
+    ['Список расходов, которые можно сократить в трудный месяц','Решите заранее, а не в панике.'],
+    ['Копии финансовых документов','Договоры, документы на жильё, страховки — вместе с копиями паспортов.'],
+    ['Запас долгохранящихся продуктов и бытовой химии на месяц','Деньги, вложенные в нужные вещи заранее, не обесценятся.']
+   ]},
+   {name:'Автономия', note:'Для тех, кто идёт дальше', items:[
+    ['Финансовая подушка на 3–6 месяцев','Откладывайте понемногу, но регулярно.'],
+    ['Навык или источник дохода, который не зависит от одного работодателя','Что вы умеете делать руками или головой для других людей.']
+   ]}
+  ],
+  fields:[['dengi_month','Сколько нужно нашей семье на месяц самого необходимого?'],['dengi_step','Мой первый шаг на этой неделе']]
+ },
+ {id:'zdorovie', n:'04', title:'Здоровье', date:'2026-11-25', dateTxt:'25 ноября',
+  lead:'Аптечка, первая помощь, необходимые лекарства. Цель — справиться с травмой или болезнью, пока помощь не приехала.',
+  levels:[
+   {name:'Минимум', note:'Сделать на этой неделе', items:[
+    ['Домашняя аптечка собрана по списку','Бинты, пластыри, антисептик, средства от боли, температуры и расстройства желудка, термометр.'],
+    ['Запас личных лекарств на 2–4 недели','Для тех, кто принимает их постоянно. Обсудите с лечащим врачом.'],
+    ['Кровоостанавливающий жгут или турникет — и вы знаете, как его наложить','Посмотрите обучающее видео МЧС или Красного Креста и потренируйтесь.'],
+    ['Бумажная карточка на каждого: аллергии, хронические болезни, группа крови','Положите в документы и в тревожный рюкзак.']
+   ]},
+   {name:'Запас', note:'В течение месяца', items:[
+    ['Аптечка в машине и в тревожном рюкзаке','Маленькая, но своя в каждом месте.'],
+    ['Проверили сроки годности','Поставьте напоминание раз в полгода.'],
+    ['Запасные очки или линзы','Если вы ими пользуетесь.'],
+    ['Хотя бы один взрослый в семье прошёл курс первой помощи','Очные курсы проводят Красный Крест, МЧС, автошколы.']
+   ]},
+   {name:'Автономия', note:'Для тех, кто идёт дальше', items:[
+    ['Отработали на практике: перевязка, остановка кровотечения, положение пострадавшего','Лучше всего — на очном занятии с инструктором.'],
+    ['Плановые врачи пройдены заранее','Стоматолог и обследования — до того, как станет трудно попасть к врачу.']
+   ]}
+  ],
+  fields:[['zdor_missing','Чего не хватает в нашей аптечке?']]
+ },
+ {id:'gotovnost', n:'05', title:'Личная готовность', date:'2026-11-30', dateTxt:'30 ноября',
+  lead:'Что можно освоить самостоятельно, а для чего нужны очные занятия. Подведём итоги на закрытой встрече 30 ноября.',
+  levels:[
+   {name:'Можно освоить самому', note:'Начните с одного пункта', items:[
+    ['Пройти 10 км пешком с рюкзаком','Проверьте обувь и сколько времени это займёт.'],
+    ['Ориентироваться по бумажной карте своего района','Без навигатора: найти 3 места встречи и пути к ним.'],
+    ['Развести огонь и приготовить еду на улице','На даче или в походе, с соблюдением правил безопасности.'],
+    ['Сохранять спокойствие в стрессе','Дыхательная практика 2–3 минуты в день.']
+   ]},
+   {name:'Нужны очные занятия', note:'То, что не выучить по видео', items:[
+    ['Первая помощь под руководством инструктора',''],
+    ['Рукопашный бой и самооборона',''],
+    ['Управление беспилотником',''],
+    ['Действия группы: связь, роли, порядок','']
+   ]}
+  ],
+  fields:[['got_learn','Что хочу освоить очно в 2027 году?']]
+ }
+];
+
+const KEY='citadel-podgotovka-v1';
+let state={c:{},f:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.c) state=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+const preview=location.hash==='#preview';
+function mskToday(){const d=new Date(Date.now()+3*3600e3);return d.toISOString().slice(0,10);}
+const isOpen=s=>preview||mskToday()>=s.date;
+const allItems=s=>s.levels.flatMap((l,li)=>l.items.map((it,ii)=>`${s.id}.${li}.${ii}`));
+const cnt=s=>{const a=allItems(s);return [a.filter(k=>state.c[k]).length,a.length];};
+const minDone=s=>s.levels[0].items.every((_,ii)=>state.c[`${s.id}.0.${ii}`]);
+
+let cur=(SECTIONS.find(s=>'#'+s.id===location.hash)||[...SECTIONS].reverse().find(isOpen)||SECTIONS[0]).id;
+
+function renderTabs(){
+  const nav=document.getElementById('tabs'); nav.innerHTML='';
+  SECTIONS.forEach(s=>{
+    const b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab');
+    b.setAttribute('aria-selected',s.id===cur); b.id='tab-'+s.id;
+    const open=isOpen(s); const [d,t]=cnt(s);
+    if(!open) b.classList.add('locked'); if(open&&d===t) b.classList.add('complete');
+    b.innerHTML=`<span class="mono">${s.n} · ${s.dateTxt}</span><span class="t"></span><span class="st">${open?`${d}/${t}`:'скоро'}</span>`;
+    b.querySelector('.t').textContent=s.title;
+    b.onclick=()=>{cur=s.id; try{history.replaceState(null,'','#'+s.id)}catch(e){location.hash=s.id} render(); document.getElementById('sheet').scrollIntoView({block:'start',behavior:'smooth'});};
+    nav.appendChild(b);
+  });
+}
+function renderOverall(){
+  let d=0,t=0; SECTIONS.forEach(s=>{const [a,b]=cnt(s); d+=a; t+=b;});
+  const p=Math.round(d/t*100);
+  document.getElementById('ov-bar').style.width=p+'%';
+  document.getElementById('ov-num').textContent=p+'%';
+}
+function el(tag,cls,txt){const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e;}
+
+function renderSheet(){
+  const s=SECTIONS.find(x=>x.id===cur); const m=document.getElementById('sheet'); m.innerHTML='';
+  const h=el('div','sheet-h'); h.append(el('div','mono',`Лист ${s.n} · ${s.dateTxt}`), el('h2',null,s.title), el('p',null,s.lead)); m.append(h);
+  if(!isOpen(s)){
+    const box=el('div','locked-box'); box.append(el('div','mono','Откроется'), el('div','date',s.dateTxt));
+    const ul=el('ul'); s.levels.forEach(l=>ul.append(el('li',null,`${l.name}: ${l.items.length} пунктов`))); box.append(ul);
+    box.append(el('p',null,'Пока займитесь открытыми листами — в каждом есть что сделать уже на этой неделе.'));
+    m.append(box); return;
+  }
+  s.levels.forEach((l,li)=>{
+    const sec=el('section','lvl'); const lh=el('div','lvl-h'); const h3=el('h3',null,l.name);
+    const sm=el('small'); lh.append(h3,sm); sec.append(lh, el('div','lvl-d',l.note));
+    const upd=()=>{sm.textContent=`${l.items.filter((_,ii)=>state.c[`${s.id}.${li}.${ii}`]).length}/${l.items.length}`;};
+    l.items.forEach(([b,hint],ii)=>{
+      const k=`${s.id}.${li}.${ii}`; const it=el('div','item'+(state.c[k]?' on':''));
+      const lab=el('label'); const cb=document.createElement('input'); cb.type='checkbox'; cb.id='cb-'+k.replace(/\./g,'-'); cb.checked=!!state.c[k];
+      const tx=el('span','txt'); tx.append(el('b',null,b)); if(hint) tx.append(el('span',null,hint));
+      lab.append(cb,tx); it.append(lab);
+      cb.onchange=()=>{ if(cb.checked) state.c[k]=1; else delete state.c[k]; it.classList.toggle('on',cb.checked); save(); upd(); renderTabs(); renderOverall(); renderResult(s); };
+      sec.append(it);
+    });
+    upd(); m.append(sec);
+  });
+  if(s.fields&&s.fields.length){
+    const f=el('div','fields'); f.append(el('div','mono','Заполните для себя'));
+    s.fields.forEach(([id,q])=>{const lab=el('label'); lab.append(el('span',null,q)); const ta=document.createElement('textarea'); ta.id='f-'+id; ta.value=state.f[id]||''; ta.placeholder='Напишите здесь';
+      ta.oninput=()=>{state.f[id]=ta.value; save();}; lab.append(ta); f.append(lab);});
+    m.append(f);
+  }
+  const r=el('div','result'); r.id='result'; m.append(r); renderResult(s);
+}
+
+function reportText(s){
+  const [d,t]=cnt(s); const lines=[`#${s.title.replace(/\s+/g,'_')} ${d}/${t}`, minDone(s)?'✅ Минимум выполнен':'Минимум: '+s.levels[0].items.filter((_,ii)=>state.c[`${s.id}.0.${ii}`]).length+'/'+s.levels[0].items.length];
+  (s.fields||[]).forEach(([id,q])=>{const v=(state.f[id]||'').trim(); if(v) lines.push(`${q} — ${v}`);});
+  return lines.join('\n');
+}
+function renderResult(s){
+  const r=document.getElementById('result'); if(!r) return; r.innerHTML='';
+  const [d,t]=cnt(s); const row=el('div','row');
+  row.append(el('b',null,`Отмечено ${d} из ${t}`));
+  const bd=el('span','badge'+(minDone(s)?' ok':''), d===t?'Лист закрыт':minDone(s)?'Минимум выполнен':'Минимум не закрыт'); row.append(bd);
+  r.append(row, el('p',null,'Поделитесь результатом в чате «Цитадели» — так мы соберём список тех, кто прошёл все листы. Кнопка скопирует короткий отчёт.'));
+  const bt=el('div','btns'); const cp=el('button','btn','Скопировать отчёт для чата'); cp.type='button';
+  const ok=el('span','copied'); bt.append(cp,ok); r.append(bt);
+  cp.onclick=()=>{const txt=reportText(s);
+    const fb=()=>{let ta=document.getElementById('report-fallback'); if(!ta){ta=document.createElement('textarea'); ta.id='report-fallback'; ta.readOnly=true; r.append(ta);} ta.value=txt; ta.focus(); ta.select(); ok.textContent='Выделите и скопируйте текст ниже';};
+    try{navigator.clipboard.writeText(txt).then(()=>{ok.textContent='Скопировано — вставьте в чат';},fb);}catch(e){fb();}};
+}
+function render(){renderTabs();renderOverall();renderSheet();}
+window.addEventListener('hashchange',()=>{const s=SECTIONS.find(x=>'#'+x.id===location.hash); if(s){cur=s.id; render();}});
+render();
+</script>
